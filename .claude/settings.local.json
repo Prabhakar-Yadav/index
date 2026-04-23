@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:dhyay.app)",
+      "Bash(python3 -c ' *)",
+      "Bash(python -c ' *)",
+      "WebFetch(domain:dev.dhyay.app)"
+    ]
+  }
+}

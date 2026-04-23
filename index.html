@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+        }
+
+        /* ---------- AUTH SCREEN ---------- */
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .auth-box {
+            background: #16213e;
+            padding: 40px;
+            border-radius: 12px;
+            width: 380px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.4);
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #e94560;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #eee;
+            font-size: 15px;
+        }
+
+        .auth-box input:focus { outline: none; border-color: #e94560; }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .auth-btn:hover { background: #c73652; }
+
+        .auth-toggle {
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .auth-toggle span {
+            color: #e94560;
+            cursor: pointer;
+        }
+
+        .auth-toggle span:hover { text-decoration: underline; }
+
+        .auth-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-bottom: 10px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .previous-logins {
+            margin-top: 20px;
+            border-top: 1px solid #0f3460;
+            padding-top: 16px;
+        }
+
+        .previous-logins h4 {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .prev-user {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #1a1a2e;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .prev-user:hover { background: #0f3460; }
+
+        .prev-user .name { font-size: 14px; }
+        .prev-user .time { font-size: 11px; color: #888; }
+
+        /* ---------- APP SCREEN ---------- */
+        .app-container { display: none; }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            background: #16213e;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .top-bar h1 { font-size: 22px; color: #e94560; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-info span { font-size: 14px; color: #ccc; }
+
+        .logout-btn {
+            padding: 6px 16px;
+            background: transparent;
+            border: 1px solid #e94560;
+            color: #e94560;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .logout-btn:hover { background: #e94560; color: #fff; }
+
+        /* Add task */
+        .add-task-bar {
+            display: flex;
+            gap: 10px;
+            padding: 20px 28px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .add-task-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            background: #16213e;
+            color: #eee;
+            font-size: 15px;
+        }
+
+        .add-task-bar input:focus { outline: none; border-color: #e94560; }
+
+        .add-btn {
+            padding: 12px 24px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .add-btn:hover { background: #c73652; }
+
+        /* Columns */
+        .board {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            padding: 20px 28px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .column {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 300px;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid;
+        }
+
+        .column-header h3 { font-size: 16px; }
+        .column-header .count {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #fff;
+        }
+
+        .col-todo .column-header { border-color: #f39c12; }
+        .col-todo .count { background: #f39c12; }
+
+        .col-doing .column-header { border-color: #3498db; }
+        .col-doing .count { background: #3498db; }
+
+        .col-done .column-header { border-color: #2ecc71; }
+        .col-done .count { background: #2ecc71; }
+
+        /* Task card */
+        .task-card {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            transition: transform .15s;
+        }
+
+        .task-card:hover { transform: translateX(4px); }
+
+        .col-todo .task-card { border-left-color: #f39c12; }
+        .col-doing .task-card { border-left-color: #3498db; }
+        .col-done .task-card { border-left-color: #2ecc71; }
+
+        .task-card .task-text {
+            font-size: 14px;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .col-done .task-text { text-decoration: line-through; color: #888; }
+
+        .task-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .task-actions button {
+            padding: 4px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .btn-move { background: #3498db; }
+        .btn-move:hover { background: #2980b9; }
+        .btn-delete { background: #e74c3c; }
+        .btn-delete:hover { background: #c0392b; }
+
+        @media (max-width: 700px) {
+            .board { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-container" id="authScreen">
+    <div class="auth-box">
+        <h2 id="authTitle">Login</h2>
+        <div class="auth-error" id="authError"></div>
+        <input type="text" id="authUsername" placeholder="Username" autocomplete="username">
+        <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password">
+        <button class="auth-btn" id="authBtn">Login</button>
+        <div class="auth-toggle" id="authToggle">
+            Don't have an account? <span id="toggleLink">Sign up</span>
+        </div>
+        <div class="previous-logins" id="prevLogins" style="display:none;">
+            <h4>Previous Logins</h4>
+            <div id="prevList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- APP SCREEN -->
+<div class="app-container" id="appScreen">
+    <div class="top-bar">
+        <h1>Todo App</h1>
+        <div class="user-info">
+            <span id="welcomeUser"></span>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <div class="add-task-bar">
+        <input type="text" id="taskInput" placeholder="Add a new task...">
+        <button class="add-btn" id="addTaskBtn">Add</button>
+    </div>
+
+    <div class="board">
+        <div class="column col-todo">
+            <div class="column-header">
+                <h3>Yet To Do</h3>
+                <span class="count" id="countTodo">0</span>
+            </div>
+            <div id="listTodo"></div>
+        </div>
+        <div class="column col-doing">
+            <div class="column-header">
+                <h3>Doing</h3>
+                <span class="count" id="countDoing">0</span>
+            </div>
+            <div id="listDoing"></div>
+        </div>
+        <div class="column col-done">
+            <div class="column-header">
+                <h3>Completed</h3>
+                <span class="count" id="countDone">0</span>
+            </div>
+            <div id="listDone"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    let isLogin = true;
+    let currentUser = null;
+
+    // ---- Storage helpers ----
+    function getUsers() {
+        return JSON.parse(localStorage.getItem("todo_users") || "{}");
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem("todo_users", JSON.stringify(users));
+    }
+
+    function getTodos() {
+        const users = getUsers();
+        return users[currentUser]?.todos || [];
+    }
+
+    function saveTodos(todos) {
+        const users = getUsers();
+        users[currentUser].todos = todos;
+        saveUsers(users);
+    }
+
+    // ---- Auth ----
+    function toggleAuth() {
+        isLogin = !isLogin;
+        $("authTitle").textContent = isLogin ? "Login" : "Sign Up";
+        $("authBtn").textContent = isLogin ? "Login" : "Sign Up";
+        $("toggleLink").textContent = isLogin ? "Sign up" : "Login";
+        $("authToggle").innerHTML = isLogin
+            ? "Don't have an account? <span id='toggleLink'>Sign up</span>"
+            : "Already have an account? <span id='toggleLink'>Login</span>";
+        $("toggleLink").addEventListener("click", toggleAuth);
+        $("authError").textContent = "";
+        showPreviousLogins();
+    }
+
+    function handleAuth() {
+        const username = $("authUsername").value.trim();
+        const password = $("authPassword").value;
+        $("authError").textContent = "";
+
+        if (!username || !password) {
+            $("authError").textContent = "Please fill in both fields.";
+            return;
+        }
+
+        const users = getUsers();
+
+        if (isLogin) {
+            if (!users[username]) {
+                $("authError").textContent = "User not found. Please sign up.";
+                return;
+            }
+            if (users[username].password !== password) {
+                $("authError").textContent = "Incorrect password.";
+                return;
+            }
+            users[username].lastLogin = new Date().toISOString();
+            saveUsers(users);
+            loginAs(username);
+        } else {
+            if (users[username]) {
+                $("authError").textContent = "Username already taken.";
+                return;
+            }
+            users[username] = {
+                password: password,
+                todos: [],
+                lastLogin: new Date().toISOString()
+            };
+            saveUsers(users);
+            loginAs(username);
+        }
+    }
+
+    function loginAs(username) {
+        currentUser = username;
+        $("authScreen").style.display = "none";
+        $("appScreen").style.display = "block";
+        $("welcomeUser").textContent = "Hello, " + username;
+        $("authUsername").value = "";
+        $("authPassword").value = "";
+        renderBoard();
+    }
+
+    function logout() {
+        currentUser = null;
+        $("appScreen").style.display = "none";
+        $("authScreen").style.display = "flex";
+        showPreviousLogins();
+    }
+
+    function showPreviousLogins() {
+        const users = getUsers();
+        const entries = Object.entries(users)
+            .filter(([, v]) => v.lastLogin)
+            .sort((a, b) => new Date(b[1].lastLogin) - new Date(a[1].lastLogin));
+
+        if (entries.length === 0) {
+            $("prevLogins").style.display = "none";
+            return;
+        }
+
+        $("prevLogins").style.display = "block";
+        $("prevList").innerHTML = entries.map(([name, data]) => {
+            const date = new Date(data.lastLogin);
+            const timeStr = date.toLocaleDateString() + " " + date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            return `<div class="prev-user" data-user="${name}">
+                        <span class="name">${name}</span>
+                        <span class="time">${timeStr}</span>
+                    </div>`;
+        }).join("");
+
+        $("prevList").querySelectorAll(".prev-user").forEach(el => {
+            el.addEventListener("click", () => {
+                $("authUsername").value = el.dataset.user;
+                $("authPassword").value = "";
+                $("authPassword").focus();
+                if (!isLogin) toggleAuth();
+            });
+        });
+    }
+
+    // ---- Todos ----
+    function addTask() {
+        const text = $("taskInput").value.trim();
+        if (!text) return;
+
+        const todos = getTodos();
+        todos.push({ id: Date.now(), text, status: "todo" });
+        saveTodos(todos);
+        $("taskInput").value = "";
+        renderBoard();
+    }
+
+    function moveTask(id, newStatus) {
+        const todos = getTodos();
+        const task = todos.find(t => t.id === id);
+        if (task) task.status = newStatus;
+        saveTodos(todos);
+        renderBoard();
+    }
+
+    function deleteTask(id) {
+        saveTodos(getTodos().filter(t => t.id !== id));
+        renderBoard();
+    }
+
+    function renderBoard() {
+        const todos = getTodos();
+        const groups = { todo: [], doing: [], done: [] };
+        todos.forEach(t => groups[t.status]?.push(t));
+
+        $("countTodo").textContent = groups.todo.length;
+        $("countDoing").textContent = groups.doing.length;
+        $("countDone").textContent = groups.done.length;
+
+        $("listTodo").innerHTML = groups.todo.map(t => cardHTML(t, [
+            { label: "Start →", status: "doing", cls: "btn-move" }
+        ])).join("");
+
+        $("listDoing").innerHTML = groups.doing.map(t => cardHTML(t, [
+            { label: "← Back", status: "todo", cls: "btn-move" },
+            { label: "Done ✓", status: "done", cls: "btn-move" }
+        ])).join("");
+
+        $("listDone").innerHTML = groups.done.map(t => cardHTML(t, [
+            { label: "← Reopen", status: "doing", cls: "btn-move" }
+        ])).join("");
+
+        document.querySelectorAll("[data-move]").forEach(btn => {
+            btn.addEventListener("click", () => moveTask(+btn.dataset.id, btn.dataset.move));
+        });
+        document.querySelectorAll("[data-delete]").forEach(btn => {
+            btn.addEventListener("click", () => deleteTask(+btn.dataset.id));
+        });
+    }
+
+    function cardHTML(task, actions) {
+        const buttons = actions.map(a =>
+            `<button class="${a.cls}" data-move="${a.status}" data-id="${task.id}">${a.label}</button>`
+        ).join("");
+        return `<div class="task-card">
+                    <div class="task-text">${escapeHTML(task.text)}</div>
+                    <div class="task-actions">
+                        ${buttons}
+                        <button class="btn-delete" data-delete data-id="${task.id}">Delete</button>
+                    </div>
+                </div>`;
+    }
+
+    function escapeHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // ---- Event listeners ----
+    $("authBtn").addEventListener("click", handleAuth);
+    $("toggleLink").addEventListener("click", toggleAuth);
+    $("logoutBtn").addEventListener("click", logout);
+    $("addTaskBtn").addEventListener("click", addTask);
+    $("taskInput").addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+    $("authPassword").addEventListener("keydown", e => { if (e.key === "Enter") handleAuth(); });
+
+    showPreviousLogins();
+</script>
+
+</body>
+</html>
